@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HANA Coin Launch</title>
+<style>
+  body { margin:0; padding:0; font-family:'Segoe UI',sans-serif; background:#0a0a0a; color:white; text-align:center; overflow:hidden; position:relative; }
+  h1,h2,.launch-info,p,.start-btn { opacity:0; transform:translateY(30px); animation:fadeInUp 1s forwards; }
+  h1{font-size:2.5rem; color:#d46aff; margin-top:60px; animation-delay:0.2s;}
+  h2{font-size:2rem; color:#fff; animation-delay:0.4s;}
+  .highlight{color:#d46aff;}
+  .launch-info{background:#1c1c1c; padding:10px 20px; display:inline-block; margin-top:20px; border-radius:8px; box-shadow:0 0 15px #d46aff66; font-weight:bold; font-size:1.2rem; animation-delay:0.6s;}
+  p{font-size:1.1rem; color:#bbb; margin:40px 20px; line-height:1.5; animation-delay:0.8s;}
+  .start-btn{background:linear-gradient(90deg,#ff4dd2,#a64dff); border:none; padding:15px 40px; color:white; font-size:1.2rem; border-radius:25px; cursor:pointer; box-shadow:0 0 20px #d46aff66; transition:transform 0.3s; margin-bottom:60px; position:relative; z-index:1; animation-delay:1s; animation:fadeInUp 1s forwards,glow 2s infinite alternate;}
+  .start-btn:hover{transform:scale(1.05);}
+  @keyframes fadeInUp{0%{opacity:0; transform:translateY(30px);}100%{opacity:1; transform:translateY(0);}}
+  @keyframes glow{0%{box-shadow:0 0 10px #ff4dd2,0 0 20px #a64dff;}100%{box-shadow:0 0 20px #ff4dd2,0 0 40px #a64dff;}}
+  .bubbles{position:absolute; top:0; left:0; width:100%; height:100%; z-index:-1; overflow:hidden;}
+  .bubble{position:absolute; top:-100px; background-color:rgba(212,106,255,0.2); border-radius:50%; animation-name:fall; animation-timing-function:linear; animation-iteration-count:infinite;}
+  @keyframes fall{0%{transform:translateY(-100px); opacity:1;}100%{transform:translateY(110vh); opacity:0;}}
+  .story-container,.reward-screen{display:none;width:100%;height:100vh;}
+  .story-container{position:relative; background:#000; overflow:hidden;}
+  .story-img{width:100%; height:100%; object-fit:cover; display:none;}
+  .story-img.active{display:block;}
+  .progress-bar{position:absolute; top:10px; left:10px; right:10px; display:flex; gap:5px;}
+  .progress{flex:1; height:3px; background:rgba(255,255,255,0.3); border-radius:5px; overflow:hidden;}
+  .progress div{height:100%; width:0%; background:white; transition:width 0.05s linear;}
+  .tap-area{position:absolute; width:50%; height:100%; top:0;}
+  .tap-left{left:0;} .tap-right{right:0;}
+  .reward-screen{display:none; background:#000; flex-direction:column; justify-content:flex-start; align-items:center; padding-top:80px; color:white; text-align:center;}
+  .reward-screen h1{font-size:2.5rem; color:#ffd700; text-shadow:2px 2px 6px #ff9900; margin-bottom:0.5rem;}
+  .reward-screen h2{font-size:1.5rem; color:#fff; text-shadow:1px 1px 3px #ff6600; margin:0;}
+  .amount{font-size:4rem; font-weight:800; background:linear-gradient(90deg,#fff46b,#ffcf3c,#ffab00); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin:1rem 0; text-shadow:2px 2px 8px rgba(255,153,0,0.7);}
+  .continue-btn{margin-top:160px; padding:15px 50px; font-size:1.3rem; font-weight:600; color:#fff; background:linear-gradient(135deg,#1e3c72,#2a5298); border:none; border-radius:30px; cursor:pointer; box-shadow:0 6px 20px rgba(30,60,114,0.5); transition:transform 0.2s, box-shadow 0.2s;}
+  .continue-btn:hover{transform:translateY(-3px); box-shadow:0 10px 25px rgba(30,60,114,0.7);}
+</style>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "SENDER_ID",
+    appId: "APP_ID"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  const tgUser = window.Telegram.WebApp.initDataUnsafe?.user;
+  const isOldUser = localStorage.getItem('hana_user_joined');
+  if(isOldUser){
+    window.location.href="http://hana-network-bot1.vercel.app";
+  } else {
+    const randomReward = Math.floor(Math.random()*(25000-15000+1))+15000;
+    window.randomReward = randomReward;
+    localStorage.setItem('hana_user_joined','true');
+    localStorage.setItem('hana_balance',randomReward);
+    const userId = tgUser ? tgUser.id : 'user_' + Date.now();
+    db.ref('users/' + userId).set({
+      reward: randomReward,
+      balance: randomReward,
+      joinedAt: new Date().toISOString(),
+      id: tgUser?.id || null,
+      username: tgUser?.username || null,
+      first_name: tgUser?.first_name || null,
+      last_name: tgUser?.last_name || null
+    });
+  }
+</script>
+</head>
+<body>
+<div class="bubbles">
+  <div class="bubble" style="width:20px;height:20px;left:10%;animation-duration:9s;"></div>
+  <div class="bubble" style="width:15px;height:15px;left:20%;animation-duration:12s;"></div>
+  <div class="bubble" style="width:25px;height:25px;left:30%;animation-duration:10s;"></div>
+</div>
+<div id="launch-screen">
+  <h1>Hello users,</h1>
+  <h2>Welcome to <span class="highlight">HANA</span></h2>
+  <div class="launch-info">Hana coin is launching soon.</div>
+  <p>We collect footprints from Telegram activity and reward users for achievements.</p>
+  <button class="start-btn" id="startBtn">🚀 Let's Start</button>
+</div>
+<div class="story-container" id="storyViewer">
+  <div class="progress-bar">
+    <div class="progress"><div></div></div>
+    <div class="progress"><div></div></div>
+    <div class="progress"><div></div></div>
+    <div class="progress"><div></div></div>
+    <div class="progress"><div></div></div>
+  </div>
+  <img class="story-img active" src="https://i.postimg.cc/Pr5b1b6D/file-00000000681c6230b89fd888349376e1.png">
+  <img class="story-img" src="https://i.postimg.cc/rsKmwpJp/file-0000000017d4620a89d4f1f33c844390.png">
+  <img class="story-img" src="https://i.postimg.cc/gJp7zsCp/file-000000005f7861f992e6fd1d2db05810.png">
+  <img class="story-img" src="https://i.postimg.cc/0jQf57FK/file-000000008e4061f692933a3cab862507.png">
+  <img class="story-img" src="https://i.postimg.cc/y6bhXg2c/file-00000000e5c061f8b34a6ba5b5742449.png">
+  <div class="tap-area tap-left"></div>
+  <div class="tap-area tap-right"></div>
+</div>
+<div class="reward-screen" id="rewardScreen">
+  <h1>🎉 Congratulations!</h1>
+  <h2>You got a random bonus</h2>
+  <div class="amount">0</div>
+  <button class="continue-btn" onclick="window.location.href='http://hana-network-bot1.vercel.app'">Continue</button>
+</div>
+<script>
+const startBtn=document.getElementById('startBtn');
+const launchScreen=document.getElementById('launch-screen');
+const storyViewer=document.getElementById('storyViewer');
+const rewardScreen=document.getElementById('rewardScreen');
+startBtn.addEventListener('click',()=>{
+  launchScreen.style.display='none';
+  storyViewer.style.display='block';
+  startStories();
+});
+function startStories(){
+  const stories=document.querySelectorAll('.story-img');
+  const progresses=document.querySelectorAll('.progress div');
+  const left=document.querySelector('.tap-left');
+  const right=document.querySelector('.tap-right');
+  let current=0;
+  let timer;
+  let duration=5000;
+  function showStory(index){
+    stories.forEach((s,i)=>{s.classList.toggle('active',i===index); progresses[i].style.width=i<index?"100%":"0%";});
+    let start=0;
+    clearInterval(timer);
+    timer=setInterval(()=>{
+      start+=100/(duration/50);
+      progresses[index].style.width=start+"%";
+      if(start>=100){clearInterval(timer); nextStory();}
+    },50);
+  }
+  function nextStory(){if(current<stories.length-1){current++; showStory(current);} else {storyViewer.style.display='none'; showReward();}}
+  function prevStory(){if(current>0){current--; showStory(current);}}
+  left.addEventListener('click',prevStory);
+  right.addEventListener('click',nextStory);
+  showStory(current);
+}
+function showReward(){
+  rewardScreen.style.display='flex';
+  const amountEl=document.querySelector('.amount');
+  const finalAmount=window.randomReward||0;
+  let currentAmount=0;
+  const step=Math.ceil(finalAmount/50);
+  const counter=setInterval(()=>{
+    currentAmount+=step;
+    if(currentAmount>=finalAmount){currentAmount=finalAmount; clearInterval(counter);}
+    amountEl.textContent=currentAmount.toLocaleString();
+  },50);
+}
+</script>
+</body>
+</html>
